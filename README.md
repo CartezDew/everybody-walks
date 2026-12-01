@@ -3,7 +3,7 @@
 MSA 8030 Communicating with Data · Team 4 (Merachew Gebremariam, Cartez Dewberry, Carson Johnston)
 
 An interactive, fully client-side React dashboard on student dropout, built on the UCI
-*Predict Students' Dropout and Academic Success* dataset (4,424 students, one Portuguese institution).
+*Predict Students' Dropout and Academic Success* dataset (4,424 students, Polytechnic Institute of Portalegre).
 
 ## Data
 - Realinho, V., Vieira Martins, M., Machado, J., and Baptista, L. (2021). [Predict Students’ Dropout and Academic Success](https://doi.org/10.24432/C5MC89). UCI Machine Learning Repository. The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Team 4 decoded categorical labels and prepared the CSV and JSON used here.

@@ -209,7 +209,7 @@ export default function App() {
           <div className="cover-art" aria-hidden="true"><div className="record"/><img className="cover-mascot" src="varsity-bear.webp" alt="" width="760" height="760" fetchpriority="high"/></div>
         </div>
       </section>
-      <div className="source-line"><span>Study cohort</span><b>{num(all.n)} students</b><i/>One Portuguese institution<i/>2008/09–2018/19</div>
+      <div className="source-line"><span>Study cohort</span><b>{num(all.n)} students</b><i/>Polytechnic Institute of Portalegre<i/>2008/09–2018/19</div>
       {page === 'workspace' && <div className="landing-outcomes">{S.n ? outcomeCards : <p className="empty-report">No students match the selected filters.</p>}</div>}
       <RolePicker role={page==='workspace' ? role : null} onSelect={chooseRole}/>
       <FilterBar
@@ -395,7 +395,7 @@ export default function App() {
             <ul className="plain">
               <li><b>Dataset:</b> Predict Students' Dropout and Academic Success, UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C5MC89" target="_blank" rel="noreferrer">DOI 10.24432/C5MC89</a>. Decoded and adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
               <li><b>Paper:</b> Realinho, V., Machado, J., Baptista, L., &amp; Martins, M. V. (2022). <i>Data</i>, 7(11), 146. <a href="https://doi.org/10.3390/data7110146" target="_blank" rel="noreferrer">DOI 10.3390/data7110146</a></li>
-              <li><b>Unit:</b> one row per student ({num(all.n)} students), from one Portuguese higher-education institution, academic years 2008/09 to 2018/19.</li>
+              <li><b>Unit:</b> one row per student ({num(all.n)} students), from the Polytechnic Institute of Portalegre, academic years 2008/09 to 2018/19.</li>
               <li><b>Collected from:</b> the institution's academic and administrative records, plus national macroeconomic data.</li>
             </ul>
           </Card>
@@ -410,7 +410,7 @@ export default function App() {
           </Card>
           <Card title="Limitations">
             <ul className="plain">
-              <li>Data from a single Portuguese institution, so results may not apply to other universities or countries.</li>
+              <li>Data from the Polytechnic Institute of Portalegre, a single institution in Portugal, so results may not apply to other universities or countries.</li>
               <li>Associations only. No causal or predictive model was built. Scholarship and tuition gaps may reflect eligibility, prior achievement, or program mix.</li>
               <li>The data does not say when tuition status was recorded. Some students may have stopped paying because they were already leaving.</li>
               <li>Semester results are not known at enrollment, so these signs apply after the first semester, not at admission.</li>
@@ -432,7 +432,7 @@ export default function App() {
       <footer className="footer">
         <div className="footer-in">
           <div className="brand"><Logo size={28} /><span className="brand-t"><b>Everyone Walks</b><small>Team 4 · MSA 8030 · Georgia State University · Fall 2026</small></span></div>
-          <p className="footer-credit"><GraduationCap/><span>Student project at Georgia State University. The records describe historical outcomes at a Portuguese institution.</span></p>
+          <p className="footer-credit"><GraduationCap/><span>Student project at Georgia State University. The records describe historical outcomes at the Polytechnic Institute of Portalegre.</span></p>
         </div>
       </footer>
     </>
