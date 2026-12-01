@@ -34,11 +34,14 @@ const cell = (list, f) => {
 };
 
 function DatasetLinks() {
-  return <div className="dataset-links">
-    <span>Full study data · {num(STUDENTS.length)} student records</span>
-    <a className="dataset-download" href="data/student_dropout_decoded.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-    <a href="https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success" target="_blank" rel="noreferrer">View UCI source <span aria-hidden="true">↗</span></a>
-  </div>;
+  return <>
+    <div className="poster-link"><a href="poster.html">View digital poster board (PDF) <span aria-hidden="true">→</span></a></div>
+    <div className="dataset-links">
+      <span>Full study data · {num(STUDENTS.length)} student records</span>
+      <a className="dataset-download" href="data/student_dropout_decoded.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+      <a href="https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success" target="_blank" rel="noreferrer">View UCI source <span aria-hidden="true">↗</span></a>
+    </div>
+  </>;
 }
 
 export default function App() {

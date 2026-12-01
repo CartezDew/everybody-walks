@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Digital poster board · Everyone Walks</title>
+    <link rel="icon" href="favicon.ico" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #f7f8fb; color: #152139; font: 16px/1.5 system-ui, sans-serif; }
+      header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 20px; border-bottom: 1px solid #d4dfef; }
+      a { color: #0039a6; }
+      .back { padding: 8px 12px; border: 1px solid #d4dfef; border-radius: 5px; background: #fff; font-weight: 600; text-decoration: none; }
+      a:focus-visible { outline: 3px solid #0039a6; outline-offset: 3px; }
+      h1 { margin: 0; font-size: 18px; }
+      .pdf-link { margin-left: auto; font-size: 14px; }
+      main { flex: 1; min-height: 0; }
+      object { display: block; width: 100%; height: 100%; border: 0; }
+      .fallback { padding: 24px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="back" href="./">← Back to dashboard</a>
+      <h1>Digital poster board</h1>
+      <a class="pdf-link" href="digital-poster.pdf">Open PDF directly</a>
+    </header>
+    <main>
+      <object data="digital-poster.pdf#view=Fit&navpanes=0" type="application/pdf" aria-label="Digital poster board: When the Money Runs Short">
+        <p class="fallback">Your browser cannot display the embedded PDF. <a href="digital-poster.pdf">Open the full digital poster board (PDF)</a>.</p>
+      </object>
+    </main>
+  </body>
+</html>
