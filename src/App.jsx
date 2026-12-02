@@ -410,12 +410,13 @@ export default function App() {
           </Card>
           <Card title="Limitations">
             <ul className="plain">
-              <li>Data from the Polytechnic Institute of Portalegre, a single institution in Portugal, so results may not apply to other universities or countries.</li>
-              <li>Associations only. No causal or predictive model was built. Scholarship and tuition gaps may reflect eligibility, prior achievement, or program mix.</li>
-              <li>The data does not say when tuition status was recorded. Some students may have stopped paying because they were already leaving.</li>
-              <li>Semester results are not known at enrollment, so these signs apply after the first semester, not at admission.</li>
-              <li>'Enrolled' is an unresolved status, not a future graduation. The 50% pass threshold is exploratory, not an institutional standard.</li>
-              <li>Nationality and parent occupation remain numeric codes and are not analyzed here. Parent education is used only to mark first-generation students in AI Insights.</li>
+              <li><b>Single institution.</b> The analysis draws on one dataset from the Polytechnic Institute of Portalegre in Portugal. We did not compare it with data from other institutions, so the findings may not generalize to other universities, systems, or countries.</li>
+              <li><b>No external benchmark.</b> We did not measure these results against sector or market averages for dropout, tuition delinquency, or tuition currency. Every comparison is internal to this cohort, so the dashboard cannot show whether the institution's {pct(all.dropRate)} dropout rate, or its share of students behind on tuition, is high or low relative to its peers.</li>
+              <li><b>Association, not causation.</b> No causal or predictive model was built. Gaps by scholarship or tuition status may reflect eligibility rules, prior achievement, or program mix, not the effect of the support itself.</li>
+              <li><b>Timing of financial records.</b> The data does not indicate when tuition status was recorded. Some students may have stopped paying because they had already decided to leave.</li>
+              <li><b>Signals arrive after the first semester.</b> Semester results are not known at enrollment, so the academic signals apply once first-semester grades are posted, not at admission.</li>
+              <li><b>Unresolved outcomes and thresholds.</b> 'Enrolled' is an open status, not a predicted graduation. The 50% pass threshold is exploratory and is not an institutional standard.</li>
+              <li><b>Fields not analyzed.</b> Nationality and parent occupation remain numeric codes and are excluded. Parent education is used only to identify first-generation students in AI Insights.</li>
             </ul>
           </Card>
           <Card title="Behind Everyone Walks" takeaway="Everyone Walks is our nod to Jesus Walks and Graduation Day on The College Dropout. For a student, walking means crossing the graduation stage. We built this dashboard around the check-ins that can happen along the way.">
