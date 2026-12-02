@@ -2,6 +2,7 @@
 // selected students. Each finding names who can act on it and how strong the evidence is.
 import { useState } from 'react';
 import { MIN_N, num, pct, summarize } from '../lib/data';
+import { useInView } from './charts';
 import { Section } from './ui';
 import './recommendations.css';
 import './ai-insights.css';
@@ -62,7 +63,8 @@ function Dumbbells({ keyA, keyB, rows }) {
 }
 
 function Sheet({ f, no }) {
-  return <article className={`rx-sheet ai-sheet ai-${f.kind}`} aria-labelledby={`ai-${f.id}-h`}>
+  const [ref, visible] = useInView({ threshold: 0.05 });
+  return <article ref={ref} className={`rx-sheet ai-sheet ai-${f.kind}${visible ? ' sheet-entered' : ''}`} aria-labelledby={`ai-${f.id}-h`}>
     <header className="rx-head">
       <span className="rx-no" aria-hidden="true">{String(no).padStart(2, '0')}</span>
       <div className="rx-titles">

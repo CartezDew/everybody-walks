@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { pct, num, MIN_N } from '../lib/data.js';
 
 // ---------- shared hooks ----------
@@ -34,29 +35,55 @@ export function useWidth() {
   return [ref, w];
 }
 
-// Tooltip that follows the pointer within a relative container.
+// Render outside chart containers so their clipping and stacking rules cannot hide a detail.
+function ChartTip({ tip }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    const gap = 8;
+    const viewport = window.visualViewport;
+    const left = (viewport?.offsetLeft ?? 0) + gap;
+    const top = (viewport?.offsetTop ?? 0) + gap;
+    const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 2 * gap;
+    const bottom = top + (viewport?.height ?? window.innerHeight) - 2 * gap;
+    box.style.maxWidth = Math.min(260, right - left) + 'px';
+    const { width, height } = box.getBoundingClientRect();
+    const x = tip.x + 14 + width <= right ? tip.x + 14 : tip.x - width - 14;
+    const y = tip.y - height / 2;
+    box.style.left = Math.max(left, Math.min(x, right - width)) + 'px';
+    box.style.top = Math.max(top, Math.min(y, bottom - height)) + 'px';
+  }, [tip]);
+  return createPortal(<div ref={ref} className="tip" role="status">{tip.content}</div>, document.body);
+}
+
 export function useTip() {
   const [tip, setTip] = useState(null);
   const wrap = useRef(null);
+  const open = Boolean(tip);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = () => setTip(null);
+    const outside = e => { if (!wrap.current?.contains(e.target)) dismiss(); };
+    const keydown = e => { if (e.key === 'Escape') dismiss(); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', keydown);
+    window.addEventListener('scroll', dismiss, true);
+    window.addEventListener('resize', dismiss);
+    window.visualViewport?.addEventListener('resize', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', keydown);
+      window.removeEventListener('scroll', dismiss, true);
+      window.removeEventListener('resize', dismiss);
+      window.visualViewport?.removeEventListener('resize', dismiss);
+    };
+  }, [open]);
   const show = (e, content) => {
-    const r = wrap.current.getBoundingClientRect();
     const anchor = e.currentTarget.getBoundingClientRect();
-    const pointer = e.touches?.[0] || e;
-    const x = (pointer.clientX ?? anchor.left + anchor.width / 2) - r.left;
-    const y = (pointer.clientY ?? anchor.top + anchor.height / 2) - r.top;
-    setTip({ x, y, content, flip: x > r.width * 0.6 });
+    setTip({ x: e.clientX ?? anchor.left + anchor.width / 2,
+      y: e.clientY ?? anchor.top + anchor.height / 2, content });
   };
-  const hide = () => setTip(null);
-  const node = tip ? (
-    <div
-      className="tip"
-      role="status"
-      style={{ left: tip.x, top: tip.y, transform: `translate(${tip.flip ? 'calc(-100% - 14px)' : '14px'}, -50%)` }}
-    >
-      {tip.content}
-    </div>
-  ) : null;
-  return { wrap, show, hide, node };
+  return { wrap, show, hide: () => setTip(null), node: tip && <ChartTip tip={tip} /> };
 }
 
 export function TipBody({ title, rows, warn }) {

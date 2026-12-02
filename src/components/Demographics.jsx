@@ -98,11 +98,11 @@ function DemographicChart({ config, students, filters, setFilters }) {
 export default function Demographics({ students, filters, setFilters }) {
   const [expanded, setExpanded] = useState(false);
   return <section id="demographics" className="section has-trail" aria-labelledby="demographics-h">
-    <FootTrail shape={TRAILS.demographics[0]} className={TRAILS.demographics[1]} />
     <div className="section-head">
       <div className="kicker">02 · Explore the cohort</div>
       <h2 id="demographics-h">Demographics and student circumstances</h2>
       <p className="intro">Select a group to filter every dashboard view. Select it again to clear it. Each chart shows the available groups while its own filter is cleared.</p>
+      <FootTrail shape={TRAILS.demographics[0]} className={TRAILS.demographics[1]} />
     </div>
     <div className="demographics-grid">
       {CHARTS.slice(0, 3).map((config) => <DemographicChart key={config.key} config={config} students={students} filters={filters} setFilters={setFilters} />)}

@@ -198,7 +198,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 40px; }
 .kpi-sub { font-size: 12.5px; color: var(--muted); }
 
 /* ===== Tooltip ===== */
-.tip { position: absolute; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; min-width: 180px; max-width: 260px; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+.tip { position: fixed; z-index: 60; width: max-content; overflow-wrap: anywhere; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; min-width: min(180px, calc(100vw - 16px)); max-width: min(260px, calc(100vw - 16px)); box-shadow: 0 10px 28px rgba(0,0,0,.25); }
 .tip-title { font-weight: 700; margin-bottom: 4px; }
 .tip-row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
 .tip-row span { opacity: 0.75; }

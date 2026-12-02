@@ -3,6 +3,7 @@ import { BANDS, MIN_N, num, pct, summarize } from '../lib/data';
 import { Card } from './ui';
 import { RateKey, rateFill, useInView } from './charts';
 import FlagBuilder from './FlagBuilder';
+import FootTrail from './FootTrail';
 
 export const ROLES = [
   { id: 'leadership', label: 'University leadership', task: 'Allocate resources', question: 'Where can financial support reach students?' },
@@ -12,23 +13,22 @@ export const ROLES = [
   { id: 'retention', label: 'Retention & support', task: 'Size an outreach effort', question: 'How many students would an outreach rule reach?' },
 ];
 
-const paths = {
-  leadership: 'M2 9l10-6 10 6H2z M4 21h16 M5 18h14 M6 10v6m4-6v6m4-6v6m4-6v6',
-  advising: 'M2 9l10-5 10 5-10 5L2 9z M6 11v5q6 5 12 0v-5 M22 9v7',
-  success: 'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14',
-  enrollment: 'M3 21h18 M5 17v-5h3v5zm6 0V8h3v9zm6 0V3h3v14z',
-  retention: 'M3 10h4l3 4h5l2-2h-6 M3 16l5 4h7l7-6q-1-2-3 0l-3 2 M13 9l-3-3q-2-4 2-4l1 1 1-1q4 0 2 4z',
-};
-
-export function RolePicker({ role, onSelect }) {
-  return <section id="roles" className="role-picker" aria-labelledby="roles-title">
-    <div className="role-top"><h2 id="roles-title">Choose your workspace</h2><span>Views by campus role</span></div>
-    <div className="role-options" role="group" aria-label="Campus role">{ROLES.map(r =>
-      <button key={r.id} aria-pressed={r.id === role} onClick={() => onSelect(r.id)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[r.id]}/></svg>
-        <span><b>{r.label}</b><small>{r.task}</small></span>
-      </button>)}</div>
-  </section>;
+export function RolePicker({ role, onSelect, onExplore }) {
+  return <aside id="roles" className="desk-rail" aria-label="Workspace navigation">
+    <label className="mobile-role">Workspace
+      <select value={role} onChange={e => onSelect(e.target.value)}>
+        {ROLES.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
+      </select>
+    </label>
+    <div className="desk-links">
+      <h2>Workspaces</h2>
+      {ROLES.map(r => <button key={r.id} aria-pressed={r.id === role} onClick={() => onSelect(r.id)}>{r.label}</button>)}
+      <h2>Study tools</h2>
+      <button onClick={() => onExplore('alert')}>Outreach planner</button>
+      <button onClick={() => onExplore('act')}>Recommendations</button>
+    </div>
+    <div className="study-imprint"><strong>Study cohort</strong><span>Polytechnic Institute of Portalegre</span><small>2008/09–2018/19</small></div>
+  </aside>;
 }
 
 const rate = (x, n) => n ? pct(x / n) : '—';
@@ -93,7 +93,7 @@ function Comparison({ title, rows, note, overall, count = false }) {
   </Card>;
 }
 
-export function Workspace({ role, list, groups, summary: s, onExplore }) {
+export function Workspace({ role, list, groups, summary: s, onExplore, filters }) {
   const [reportRef, inView] = useInView({ threshold: 0.12 });
   const [rank, setRank] = useState('count');
   const profile = ROLES.find(r => r.id === role);
@@ -130,13 +130,19 @@ export function Workspace({ role, list, groups, summary: s, onExplore }) {
       action='Compare the number of students who meet a rule with the appointments your office can offer. Coverage measures overlap with historical dropout outcomes.';link='alert';
   }
   return <section ref={reportRef} className={'work-report' + (role === 'leadership' && inView ? ' leadership-entered' : '')} id="workspace" aria-labelledby="work-title">
-    <span className="section-label">{profile.label}</span><h2 id="work-title" tabIndex={-1}>{profile.question}</h2>
+    <header className="desk-heading">
+      <h2 id="work-title" tabIndex={-1}>{profile.label}</h2>
+      <p>{profile.question}</p>
+    </header>
+    {filters}
     {s.n ? <>
-      {metrics && <div className="metric-strip">{metrics}</div>}<div className="decision-grid"><div className="decision-chart">{chart}</div>
-      <aside className={'decision-note' + (graduationView ? ' graduation-note' : '')}>
+      {metrics && <div className="metric-strip">{metrics}</div>}<div className={role === 'leadership' ? 'decision-grid leadership-grid' : 'decision-grid'}><div className="decision-chart">{chart}</div>
+      <div className="decision-side"><aside className={'decision-note' + (graduationView ? ' graduation-note' : '')}>
         {graduationView && <img className="graduation-scene" src="graduation-day.webp" width="900" height="600" loading="lazy" alt="Illustration of three graduates celebrating together in blue caps and gowns."/>}
-        <div className="decision-copy"><h3>{graduationView ? 'Supporting students toward graduation' : role === 'leadership' ? 'Before scheduling outreach' : 'What your team can do'}</h3>
+        <div className="decision-copy"><h3>{graduationView ? 'Advising follow-up' : role === 'leadership' ? 'Before scheduling outreach' : 'What your team can do'}</h3>
           <p>{action}</p><button onClick={()=>onExplore(link)}>{role === 'leadership' ? 'Explore financial strain' : 'Explore the evidence'} <span aria-hidden="true">↗</span></button>
-        </div></aside></div></> : <p className="empty-report">No matching students. Reset the cohort filters to see this workspace.</p>}
+        </div></aside>
+        {role === 'leadership' && <FootTrail shape="rise" className="leadership-trail" />}
+      </div></div></> : <p className="empty-report">No matching students. Reset the cohort filters to see this workspace.</p>}
   </section>;
 }

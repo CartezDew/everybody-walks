@@ -2,6 +2,7 @@
 // Every figure is computed from the full study cohort (not the dashboard filters).
 import { useEffect, useMemo, useState } from 'react';
 import { STUDENTS, summarize, num, pct } from '../lib/data.js';
+import { useInView } from './charts';
 import { Section } from './ui.jsx';
 import './recommendations.css';
 
@@ -175,7 +176,8 @@ function Bars({ bars }) {
 }
 
 function Sheet({ r, no, pinned, canPin, onPin }) {
-  return <article className="rx-sheet" aria-labelledby={`rx-${r.id}`}>
+  const [ref, visible] = useInView({ threshold: 0.05 });
+  return <article ref={ref} className={visible ? 'rx-sheet sheet-entered' : 'rx-sheet'} aria-labelledby={`rx-${r.id}`}>
     <header className="rx-head">
       <span className="rx-no" aria-hidden="true">{String(no).padStart(2, '0')}</span>
       <div className="rx-titles">

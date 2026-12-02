@@ -34,14 +34,20 @@ const cell = (list, f) => {
 };
 
 function DatasetLinks() {
-  return <>
-    <div className="poster-link"><a href="poster.html">View digital poster board (PDF) <span aria-hidden="true">→</span></a></div>
-    <div className="dataset-links">
-      <span>Full study data · {num(STUDENTS.length)} student records</span>
-      <a className="dataset-download" href="data/student_dropout_decoded.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-      <a href="https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success" target="_blank" rel="noreferrer">View UCI source <span aria-hidden="true">↗</span></a>
-    </div>
-  </>;
+  return <nav className="study-files" aria-label="Study resources">
+    <a href="poster.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 7h8 M8 11h4v6H8z M15 11h1m-1 3h1"/></svg>
+      <span>View poster<small>PDF</small></span>
+    </a>
+    <a href="data/student_dropout_decoded.csv" download>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4"/></svg>
+      <span>Download CSV<small>{num(STUDENTS.length)} records</small></span>
+    </a>
+    <a href="https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success" target="_blank" rel="noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14 M10 6H5v14h14v-6"/></svg>
+      <span>UCI source<small>Repository</small></span>
+    </a>
+  </nav>;
 }
 
 export default function App() {
@@ -131,22 +137,37 @@ export default function App() {
   const [page, setPage] = useState(() => NAV.some(([id]) => '#'+id === location.hash) ? 'explorer' : 'workspace');
   useEffect(() => {
     const target = NAV.find(([id]) => '#' + id === window.location.hash);
-    if (!target) return;
-    const frame = requestAnimationFrame(() => document.getElementById(target[0])?.scrollIntoView({ block: 'start' }));
+    const frame = requestAnimationFrame(() => {
+      if (target) document.getElementById(target[0])?.scrollIntoView({ block: 'start' });
+      else window.scrollTo(0, 0);
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
   function go(id) {
     setMenu(false);
-    setPage(['top', 'roles', 'workspace'].includes(id) ? 'workspace' : 'explorer');
+    const workspace = ['top', 'roles', 'workspace'].includes(id);
+    setPage(workspace ? 'workspace' : 'explorer');
+    if (id === 'top') { window.scrollTo(0, 0); return; }
     requestAnimationFrame(() => (document.getElementById(id) || document.getElementById('main'))?.scrollIntoView({ block: 'start' }));
   }
   function chooseRole(id) {
     setRole(id);
     setPage('workspace');
     requestAnimationFrame(() => document.getElementById('work-title')?.focus({ preventScroll: true }));
-    if (window.matchMedia('(max-width: 700px)').matches) requestAnimationFrame(() => document.getElementById('workspace')?.scrollIntoView({block:'start'}));
+    requestAnimationFrame(() => document.getElementById('workspace')?.scrollIntoView({ block: 'start' }));
   }
   const filterNote = Object.values(filters).some((v) => v !== 'All') ? ' (current filter)' : '';
+
+  const cohortFilters = (
+    <FilterBar
+        filters={filters}
+        setFilters={setFilters}
+        defaults={DEFAULT_FILTERS}
+        options={{ courses: COURSES, ages: AGE_GROUPS }}
+        n={S.n}
+        total={all.n}
+      />
+  );
 
   const outcomeCards = (
     <div className="kpis wide" role="group" aria-label="Outcomes in the selected cohort">
@@ -176,7 +197,7 @@ export default function App() {
           </a>
           <nav className={`nav${menu ? ' open' : ''}`} aria-label="Sections">
             <button onClick={() => go('roles')} aria-current={page==='workspace' ? 'page' : undefined}>Workspaces</button>
-            <button onClick={() => go('overview')}>Data explorer</button>
+            <button onClick={() => go('overview')} aria-current={page === 'explorer' ? 'page' : undefined}>Data explorer</button>
             <button onClick={() => go('methods')}>Methods</button>
           </nav>
           <div className="topbar-act">
@@ -211,24 +232,19 @@ export default function App() {
       </section>
       <div className="source-line"><span>Study cohort</span><b>{num(all.n)} students</b><i/>Polytechnic Institute of Portalegre<i/>2008/09–2018/19</div>
       {page === 'workspace' && <div className="landing-outcomes">{S.n ? outcomeCards : <p className="empty-report">No students match the selected filters.</p>}</div>}
-      <RolePicker role={page==='workspace' ? role : null} onSelect={chooseRole}/>
-      <FilterBar
-        filters={filters}
-        setFilters={setFilters}
-        defaults={DEFAULT_FILTERS}
-        options={{ courses: COURSES, ages: AGE_GROUPS }}
-        n={S.n}
-        total={all.n}
-      />
-
+      {page === 'explorer' && cohortFilters}
       <main id="main" className={page === 'explorer' ? 'explorer-layout' : undefined}>
-        {page==='workspace' ? <Workspace role={role} list={list} groups={G} summary={S} onExplore={go}/> : <>
+        {page==='workspace' ? <div className="advising-shell">
+          <RolePicker role={role} onSelect={chooseRole} onExplore={go}/>
+          <div className="desk-report">
+            <Workspace role={role} list={list} groups={G} summary={S} onExplore={go} filters={cohortFilters}/>
+          </div>
+        </div> : <>
         <ExplorerNav items={NAV} go={go} hasData={S.n > 0}/>
         <div className="explorer-content">
-        {!S.n ? <div id="overview"><p className="empty-report" role="status">No students match these filters. Reset the filters to compare outcomes.</p><DatasetLinks/><Demographics students={STUDENTS} filters={filters} setFilters={setFilters} /></div> : <>
+        {!S.n ? <div id="overview"><p className="empty-report" role="status">No students match these filters. Reset the filters to compare outcomes.</p><Demographics students={STUDENTS} filters={filters} setFilters={setFilters} /></div> : <>
         <Section id="overview" kicker="01 · The problem" title="Student outcomes in the selected cohort" intro="Outcomes are recorded at the end of each student's normal program length. 'Enrolled' means the student was still studying, which is neither a graduation nor a dropout.">
           {outcomeCards}
-          <div className="wide"><DatasetLinks/></div>
           <Card
             title={`Student outcomes${filterNote}`}
             takeaway={`${pct(S.dropRate)} dropped out and ${pct(S.gradRate)} graduated.`}
@@ -418,6 +434,11 @@ export default function App() {
               <li><b>Unresolved outcomes and thresholds.</b> 'Enrolled' is an open status, not a predicted graduation. The 50% pass threshold is exploratory and is not an institutional standard.</li>
               <li><b>Fields not analyzed.</b> Nationality and parent occupation remain numeric codes and are excluded. Parent education is used only to identify first-generation students in the AI-assisted findings.</li>
             </ul>
+          </Card>
+          <Card title="Interface design reference">
+            <p>We used the MotorMetrics design guide shared by Professor Saber Soleymani to give the dashboard a clearer flow from overview to evidence to action. We made subtle adjustments to typography, spacing, and motion throughout the interface.</p>
+            <p><a href="https://github.com/motormetrics/motormetrics/blob/084f730db87f04636461ecefbdf6da6178719a67/DESIGN.md#motion" target="_blank" rel="noreferrer">MotorMetrics design system · Motion</a></p>
+            <p>We found the guide in Jialiang Wei and Walid Maalej’s <cite>DesignSpecs: A DESIGN.md Dataset of Visual Design Specifications for AI Agents</cite> (2026). <a href="https://huggingface.co/papers/2611.17713" target="_blank" rel="noreferrer">Read the paper</a> · <a href="https://huggingface.co/datasets/Jl-wei/DesignSpecs/viewer/files/train?row=435" target="_blank" rel="noreferrer">View the dataset entry</a></p>
           </Card>
           <Card title="Behind Everyone Walks" takeaway="Everyone Walks is our nod to Jesus Walks and Graduation Day on The College Dropout. For a student, walking means crossing the graduation stage. We built this dashboard around the check-ins that can happen along the way.">
             <ul className="plain">

@@ -99,11 +99,11 @@ export function Section({ id, kicker, title, intro, children }) {
   const [ref, inView] = useInView({ threshold: 0.05 });
   return (
     <section id={id} className={`section${TRAILS[id] ? ' has-trail' : ''}`} aria-labelledby={`${id}-h`}>
-      {TRAILS[id] && <FootTrail shape={TRAILS[id][0]} className={TRAILS[id][1]} />}
       <div className={`section-head reveal${inView ? ' in' : ''}`} ref={ref}>
         {kicker && <div className="kicker">{kicker}</div>}
         <h2 id={`${id}-h`}>{title}</h2>
         {intro && <p className="intro">{intro}</p>}
+        {TRAILS[id] && <FootTrail shape={TRAILS[id][0]} className={TRAILS[id][1]} />}
       </div>
       <div className="grid">{children}</div>
     </section>

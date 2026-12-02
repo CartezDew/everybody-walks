@@ -21,7 +21,7 @@ const bez = (p, t) => {
 // Paths run left to right across a wide, short box beside each section heading.
 const PATHS = {
   rise: [[150, 200], [280, 210], [380, 40], [560, 60]],
-  sweep: [[150, 60], [290, -10], [380, 210], [560, 150]],
+  sweep: [[150, 130], [290, 210], [440, 110], [560, 65]],
   wander: [[150, 150], [250, 30], [420, 230], [560, 50]],
 };
 
@@ -36,9 +36,6 @@ export default function FootTrail({ shape = 'rise', steps = 10, className = '' }
     const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
     return { x: x + ox, y: y + oy, angle, mirror: side > 0 };
   });
-  const [ex, ey, edx, edy] = bez(p, 1);
-  const elen = Math.hypot(edx, edy) || 1;
-  const cap = { x: ex + (edx / elen) * 34, y: ey + (edy / elen) * 34 };
   return (
     <svg ref={ref} className={`foot-trail ${className}${inView ? ' walk' : ''}`} viewBox="0 0 620 230" aria-hidden="true" focusable="false">
       {pts.map((s, i) => (
@@ -47,11 +44,13 @@ export default function FootTrail({ shape = 'rise', steps = 10, className = '' }
           {SOLE.map((d) => <path key={d} d={d} />)}
         </g>
       ))}
-      <g className="ft-cap" style={{ '--i': steps }} transform={`translate(${cap.x} ${cap.y})`}>
-        <path d="M-22 0 0-10 22 0 0 10Z" />
-        <path d="M-12 5v9c6 5 18 5 24 0V5L0 10Z" />
-        <path d="M18 2v12" fill="none" strokeWidth="2" stroke="currentColor" />
-        <circle cx="18" cy="16" r="2.5" />
+      <g transform="translate(581 30)">
+        <g className="ft-cap" style={{ '--i': steps }}>
+          <path d="M-22 0 0-10 22 0 0 10Z" />
+          <path d="M-12 5v9c6 5 18 5 24 0V5L0 10Z" />
+          <path d="M18 2v12" fill="none" strokeWidth="2" stroke="currentColor" />
+          <circle cx="18" cy="16" r="2.5" />
+        </g>
       </g>
     </svg>
   );

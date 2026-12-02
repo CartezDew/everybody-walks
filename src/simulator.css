@@ -142,16 +142,14 @@
   .sim-table { font-size: 13px; }
 }
 
-/* Scroll reveals: a block gets .in once it enters the viewport (useInView);
-   children with .sim-stag play a one-shot fade/slide-up, staggered by --i × 60ms,
-   and waffle icons pop in one by one (8ms apart). One-shot animations, not transitions,
-   so later hover/toggle/slider changes aren't delayed. */
-.sim-rv { transition: opacity .35s ease; }
-.sim-rv:not(.in) { opacity: 0; pointer-events: none; }
-.sim-rv:not(.in) .sim-stag, .sim-rv:not(.in) .sim-w { opacity: 0; }
-.sim-rv.in .sim-stag { animation: sim-up .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
-.sim-rv.in .sim-w { animation: sim-fade .3s ease both; animation-delay: calc(200ms + var(--d, 0) * 8ms); }
-@keyframes sim-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Start each block once on entry. Controls remain usable throughout. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sim-rv.in .sim-stag { animation: sim-up .5s cubic-bezier(.4,0,.2,1) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
+  .sim-controls.in .sim-signal { animation-name: sim-signal-in; animation-duration: .4s; }
+  .sim-rv.in .sim-w { animation: sim-fade .3s ease backwards; animation-delay: calc(200ms + var(--d, 0) * 8ms); }
+}
+@keyframes sim-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes sim-signal-in { from { opacity: 0; transform: translateX(-8px); } }
 @keyframes sim-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .sim-preset, .sim-switch, .sim-switch::after, .sim-chev, .sim-w { transition: none; }
