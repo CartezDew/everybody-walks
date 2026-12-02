@@ -420,7 +420,7 @@ export default function App() {
           </Card>
           <Card title="Behind Everyone Walks" takeaway="Everyone Walks is our nod to Jesus Walks and Graduation Day on The College Dropout. For a student, walking means crossing the graduation stage. We built this dashboard around the check-ins that can happen along the way.">
             <ul className="plain">
-              <li><b>Merachew Gebremariam:</b> topic, proposal, number verification, poster text.</li>
+              <li><b>Merachew Gebremariam:</b> topic, proposal, number verification, digital poster design.</li>
               <li><b>Cartez Dewberry:</b> project plan, dashboard design and build.</li>
               <li><b>Carson Johnston:</b> decoded dataset, presentation, review and submission.</li>
             </ul>
