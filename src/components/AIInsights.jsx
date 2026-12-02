@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { MIN_N, num, pct, summarize } from '../lib/data';
 import { Section } from './ui';
-import { useInView } from './charts';
+import './recommendations.css';
 import './ai-insights.css';
 
 const ROLES = [
@@ -61,26 +61,35 @@ function Dumbbells({ keyA, keyB, rows }) {
   </div>;
 }
 
-function Card({ f, index }) {
-  const [ref, inView] = useInView({ threshold: 0.15 });
-  const [open, setOpen] = useState(false);
-  return <article ref={ref} className={`ai-card ai-${f.kind}${f.wide ? ' ai-wide' : ''}${inView ? ' in' : ''}`} style={{ '--d': `${index * 70}ms` }} aria-labelledby={`ai-${f.id}-h`}>
-    <header className="ai-card-h">
-      <span className="ai-tag">{f.tag}</span>
-      {f.strength && <span className={`ai-strength s-${f.strength.key}`}>{f.strength.label}</span>}
+function Sheet({ f, no }) {
+  return <article className={`rx-sheet ai-sheet ai-${f.kind}`} aria-labelledby={`ai-${f.id}-h`}>
+    <header className="rx-head">
+      <span className="rx-no" aria-hidden="true">{String(no).padStart(2, '0')}</span>
+      <div className="rx-titles">
+        <p className="rx-goals">{f.tag}</p>
+        <h3 id={`ai-${f.id}-h`}>{f.title}</h3>
+      </div>
+      {f.strength && <p className={`ai-strength s-${f.strength.key}`}>{f.strength.label}</p>}
     </header>
-    <h3 id={`ai-${f.id}-h`}>{f.title}</h3>
-    <div className="ai-headline"><strong>{f.big}</strong><span>{f.bigNote}</span></div>
-    {f.when && <p className="ai-when"><span aria-hidden="true">◷</span> {f.when}</p>}
-    {f.visual}
-    <div className="ai-decision">
-      <div className="ai-decision-h"><span>Decision</span><small>For {f.roles.map((r) => ROLE_NAME[r]).join(', ')}</small></div>
-      <p>{f.decision}</p>
+    <dl className="rx-facts ai-facts">
+      <div><dt>For</dt><dd>{f.roles.map((r) => ROLE_NAME[r]).join(' · ')}</dd></div>
+      <div><dt>Visible</dt><dd>{f.when || 'In existing records'}</dd></div>
+    </dl>
+    <div className="rx-cols">
+      <section className="rx-col">
+        <h4>Evidence</h4>
+        <p className="ai-headline"><strong>{f.big}</strong> <span>{f.bigNote}</span></p>
+        {f.visual}
+      </section>
+      <section className="rx-col">
+        <h4>Decision</h4>
+        <p className="rx-lead">{f.decision}</p>
+      </section>
+      <section className="rx-col">
+        <h4>Limits</h4>
+        {f.details.map((d) => <p key={d}>{d}</p>)}
+      </section>
     </div>
-    <button type="button" className="ai-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-      {open ? 'Hide details' : 'Why this matters and its limits'} <span aria-hidden="true">{open ? '−' : '+'}</span>
-    </button>
-    {open && <div className="ai-details">{f.details.map((d) => <p key={d}>{d}</p>)}</div>}
   </article>;
 }
 
@@ -98,7 +107,7 @@ function buildFindings(students) {
       id: 'exams', kind: 'early', tag: 'Earlier warning', roles: ['advising', 'success'],
       title: 'Students who sat none of their first-term exams',
       big: pct(skip.dropRate, 0), bigNote: `dropped out (${num(skip.dropouts)} of ${num(skip.n)}), vs ${pct(sat.dropRate, 0)} of students who sat at least one`,
-      when: 'Visible during the term, at the first exam sitting, weeks before grades post',
+      when: 'Mid-term, at the first exam sitting',
       strength: strength(skip, sat),
       visual: <Bars overall={overall} rows={[{ label: 'Sat no exams', s: skip }, { label: 'Sat at least one', s: sat }]} />,
       decision: 'Ask instructors to report students who miss every exam in the first sitting, and have an advisor reach out within a week instead of waiting for final grades.',
@@ -207,24 +216,17 @@ export default function AIInsights({ students }) {
   const shown = F.filter((f) => role === 'all' || f.roles.includes(role));
   const counts = { early: F.filter((f) => f.kind === 'early' || f.when).length, strong: F.filter((f) => f.strength?.key === 'strong').length };
 
-  return <Section id="insights" kicker="AI-assisted analysis" title="AI Insights: what the main story leaves out" intro="AI helped look beyond tuition status and courses passed for patterns staff may not have considered. Every number is calculated in your browser from the students in your current selection, so findings update when you filter.">
-    <div className="ai-wrap wide">
-      <div className="ai-summary">
-        <div><strong>{F.length}</strong><span>findings in this selection</span></div>
-        <div><strong>{counts.strong}</strong><span>strong signals</span></div>
-        <div><strong>{counts.early}</strong><span>visible before final grades</span></div>
-        <div><strong>{num(all.n)}</strong><span>students analysed</span></div>
+  return <Section id="insights" kicker="08 · AI-assisted analysis" title="What the main story leaves out" intro="AI helped look beyond tuition status and courses passed for patterns staff may not have considered. Every number is calculated in your browser from the students in your current selection, so findings update when you filter.">
+    <div className="rx-wrap ai-wrap wide">
+      <div className="rx-bar">
+        <div className="rx-views" role="group" aria-label="Show findings for">
+          {ROLES.map(([id, label]) => <button key={id} type="button" aria-pressed={role === id} onClick={() => setRole(id)}>{label}</button>)}
+        </div>
+        <p className="ai-tally"><b>{F.length}</b> findings <i/> <b>{counts.strong}</b> strong <i/> <b>{counts.early}</b> visible before final grades <i/> <b>{num(all.n)}</b> students</p>
       </div>
-      <div className="ai-roles" role="group" aria-label="Show findings for">
-        <span>Show findings for</span>
-        {ROLES.map(([id, label]) => <button key={id} type="button" aria-pressed={role === id} onClick={() => setRole(id)}>{label}</button>)}
-      </div>
-      {shown.length ? <div className="ai-grid">{shown.map((f, i) => <Card key={f.id} f={f} index={i} />)}</div>
-        : <p className="ai-empty">No findings for this role in the current selection. Choose another role or broaden the filters.</p>}
-      <div className="ai-fair">
-        <b>Using these findings fairly</b>
-        <p>Use age, family background and other characteristics to design support, never to deny it or as the only trigger for contact. Patterns describe groups, not individuals. These are historical comparisons from one institution, so a campus pilot is needed to learn whether acting on them changes outcomes.</p>
-      </div>
+      {shown.length ? <div className="rx-list">{shown.map((f, i) => <Sheet key={f.id} f={f} no={i + 1} />)}</div>
+        : <p className="rx-empty">No findings for this role in the current selection. Choose another role or broaden the filters.</p>}
+      <p className="rx-note"><b>Using these findings fairly.</b> Use age, family background and other characteristics to design support, never to deny it or as the only trigger for contact. Patterns describe groups, not individuals. These are historical comparisons from one institution, so a campus pilot is needed to learn whether acting on them changes outcomes.</p>
     </div>
   </Section>;
 }

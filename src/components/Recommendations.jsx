@@ -229,7 +229,7 @@ export default function Recommendations() {
   const views = [['top', `Top 3`], ['all', 'All six'], ...Object.entries(GOALS)];
   const shown = recs.filter((r) => (view === 'top' ? pins.includes(r.id) : view === 'all' ? true : r.goals.includes(view)));
 
-  return <Section id="act" kicker="08 · What to do" title="Recommendations"
+  return <Section id="act" kicker="09 · What to do" title="Recommendations"
     intro="Six steps for the administrative team, each with the evidence behind it, who acts and when, and the number that shows whether it is working. Figures use the full study cohort of 4,424 students, whatever filters are set above.">
     <div className="rx-wrap wide">
       <div className="rx-bar">

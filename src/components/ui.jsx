@@ -76,7 +76,7 @@ export function Card({ title, takeaway, children, table, note, wide, id }) {
   const [ref, inView] = useInView({ threshold: 0.08 });
   const [mode, setMode] = useState('chart');
   return (
-    <article className={`card reveal${inView ? ' in' : ''}${wide ? ' wide' : ''}`} ref={ref} id={id}>
+    <article className={`card reveal${table ? ' fig' : ''}${inView ? ' in' : ''}${wide ? ' wide' : ''}`} ref={ref} id={id}>
       <header className="card-h">
         <div>
           <h3>{title}</h3>

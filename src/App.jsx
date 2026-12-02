@@ -23,7 +23,7 @@ const NAV = [
   ['alert', 'Outreach planner'],
   ['who', 'Who leaves'],
   ['more', 'More signals'],
-  ['insights', 'AI Insights'],
+  ['insights', 'AI-assisted findings'],
   ['act', 'Recommendations'],
   ['methods', 'Methods'],
 ];
@@ -389,7 +389,7 @@ export default function App() {
         <AIInsights students={list}/>
         <Recommendations />
 
-        <Section id="methods" kicker="09 · Transparency" title="Data, methods, and limitations">
+        <Section id="methods" kicker="10 · Transparency" title="Data, methods, and limitations">
           <div className="wide"><DatasetLinks/></div>
           <Card title="Data source">
             <ul className="plain">
@@ -416,7 +416,7 @@ export default function App() {
               <li><b>Timing of financial records.</b> The data does not indicate when tuition status was recorded. Some students may have stopped paying because they had already decided to leave.</li>
               <li><b>Signals arrive after the first semester.</b> Semester results are not known at enrollment, so the academic signals apply once first-semester grades are posted, not at admission.</li>
               <li><b>Unresolved outcomes and thresholds.</b> 'Enrolled' is an open status, not a predicted graduation. The 50% pass threshold is exploratory and is not an institutional standard.</li>
-              <li><b>Fields not analyzed.</b> Nationality and parent occupation remain numeric codes and are excluded. Parent education is used only to identify first-generation students in AI Insights.</li>
+              <li><b>Fields not analyzed.</b> Nationality and parent occupation remain numeric codes and are excluded. Parent education is used only to identify first-generation students in the AI-assisted findings.</li>
             </ul>
           </Card>
           <Card title="Behind Everyone Walks" takeaway="Everyone Walks is our nod to Jesus Walks and Graduation Day on The College Dropout. For a student, walking means crossing the graduation stage. We built this dashboard around the check-ins that can happen along the way.">

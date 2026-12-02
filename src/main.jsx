@@ -10,3 +10,4 @@ createRoot(document.getElementById('root')).render(
 );
 
 import './workspace.css';
+import './system.css';
