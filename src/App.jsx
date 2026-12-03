@@ -440,7 +440,7 @@ export default function App() {
             <p><a href="https://github.com/motormetrics/motormetrics/blob/084f730db87f04636461ecefbdf6da6178719a67/DESIGN.md#motion" target="_blank" rel="noreferrer">MotorMetrics design system · Motion</a></p>
             <p>We found the guide in Jialiang Wei and Walid Maalej’s <cite>DesignSpecs: A DESIGN.md Dataset of Visual Design Specifications for AI Agents</cite> (2026). <a href="https://huggingface.co/papers/2611.17713" target="_blank" rel="noreferrer">Read the paper</a> · <a href="https://huggingface.co/datasets/Jl-wei/DesignSpecs/viewer/files/train?row=435" target="_blank" rel="noreferrer">View the dataset entry</a></p>
           </Card>
-          <Card title="Data &amp; Code" wide>
+          <Card title="Data &amp; Code">
             <p>Reproduce the dashboard from the public data and editable project files. The guide walks through preparation, checks the reported results against the student records, and explains how to run the dashboard locally.</p>
             <ul className="plain">
               <li><a href="https://github.com/CartezDew/everybody-walks">GitHub repository</a> · Analysis code, charts, and dashboard source</li>
