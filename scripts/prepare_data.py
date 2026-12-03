@@ -1,12 +1,36 @@
-"""Reproducible data prep: decoded UCI workbook -> compact JSON for the dashboard + clean CSV.
-Usage: python3 scripts/prepare_data.py path/to/student_dropout_decoded_dataset.xlsx
-"""
-import sys, json, csv, os, openpyxl
-src = sys.argv[1]
-here = os.path.dirname(os.path.abspath(__file__))
-root = os.path.dirname(here)
-wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
-rows = list(wb.active.iter_rows(values_only=True))
+"""Build dashboard JSON from the included decoded CSV or a decoded Excel workbook."""
+import csv
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+csv_path = root / "public/data/student_dropout_decoded.csv"
+src = Path(sys.argv[1]) if len(sys.argv) > 1 else csv_path
+
+def csv_value(value):
+    # Restore the numeric cell types that a CSV export represents as text.
+    try:
+        return int(value)
+    except ValueError:
+        try:
+            return float(value)
+        except ValueError:
+            return value
+
+if src.suffix.lower() == ".xlsx":
+    import openpyxl
+    wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
+    rows = list(wb.active.iter_rows(values_only=True))
+    wb.close()
+elif src.suffix.lower() == ".csv":
+    with src.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        rows = [next(reader)] + [[csv_value(v) for v in row] for row in reader if any(row)]
+else:
+    raise SystemExit("Pass a decoded .csv or .xlsx file.")
+
 header = [str(c).strip() for c in rows[0]]
 data = [dict(zip(header, r)) for r in rows[1:] if any(v is not None for v in r)]
 
@@ -16,7 +40,8 @@ dupes = len(data) - len({tuple(d.values()) for d in data})
 print(f"rows={len(data)} missing_cells={missing} exact_duplicate_rows={dupes}")
 
 def cats(col):
-    return sorted({d[col] for d in data}, key=lambda v: -sum(1 for d in data if d[col] == v))
+    counts = Counter(d[col] for d in data)
+    return sorted(counts, key=lambda label: (-counts[label], label))
 
 dims = {k: cats(k) for k in ["Course", "Marital status", "Application mode"]}
 yn = lambda v: 1 if v == "Yes" else 0
@@ -44,8 +69,12 @@ for d in data:
         d["Curricular units 1st sem (evaluations)"], d["Application order"], first_gen(d),
         d["Curricular units 1st sem (credited)"],
     ])
-json.dump({"fields": fields, "dims": dims, "targets": targets, "rows": out},
-          open(os.path.join(root, "src/data/students.json"), "w"), separators=(",", ":"))
-with open(os.path.join(root, "public/data/student_dropout_decoded.csv"), "w", newline="") as f:
-    w = csv.writer(f); w.writerow(header); [w.writerow([d[h] for h in header]) for d in data]
-print("wrote src/data/students.json and public/data/student_dropout_decoded.csv")
+with (root / "src/data/students.json").open("w", encoding="utf-8") as f:
+    json.dump({"fields": fields, "dims": dims, "targets": targets, "rows": out}, f, separators=(",", ":"))
+print("wrote src/data/students.json")
+if src.resolve() != csv_path:
+    with csv_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=header)
+        writer.writeheader()
+        writer.writerows(data)
+    print("wrote public/data/student_dropout_decoded.csv")

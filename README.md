@@ -7,9 +7,8 @@ An interactive, fully client-side React dashboard on student dropout, built on t
 
 ## Data
 - Realinho, V., Vieira Martins, M., Machado, J., and Baptista, L. (2021). [Predict Students’ Dropout and Academic Success](https://doi.org/10.24432/C5MC89). UCI Machine Learning Repository. The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Team 4 decoded categorical labels and prepared the CSV and JSON used here.
-- `data/student_dropout_decoded_dataset.xlsx`: local source workbook for optional data preparation. The dashboard runs directly from the included JSON
-- `scripts/prepare_data.py`: reproducible prep. Checks missing cells and duplicates, then writes
-  `src/data/students.json` (compact, used by the app) and `public/data/student_dropout_decoded.csv` (downloadable)
+- The public analysis dataset is `public/data/student_dropout_decoded.csv`. Run `python3 scripts/prepare_data.py` to rebuild the dashboard JSON from this CSV.
+- [Preparation, result checks, and dashboard reproduction instructions](public/REPRODUCE.md)
 
 ## Role workspaces
 Choose a campus role below the cover for a filtered report. Leadership compares financial reach, advisors examine first-term units, student success sees overlapping needs, enrollment ranks programs by count or rate, and retention teams can adjust an outreach rule. Use Data explorer to open the underlying charts and methods.
